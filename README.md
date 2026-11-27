@@ -1,36 +1,143 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Crypto Market Anomaly Detector
+
+An AI-powered web application for detecting unusual price movements in cryptocurrency markets using statistical methods.
+
+## Features
+
+- **Real-time Data**: Fetches cryptocurrency price data from CoinGecko API
+- **Multiple Detection Methods**:
+  - Z-Score analysis
+  - IQR (Interquartile Range) method
+  - Moving Average deviation
+- **Interactive Visualization**: Charts displaying price trends and detected anomalies
+- **Customizable Parameters**: Adjust detection thresholds and time periods
+- **Multi-Currency Support**: Bitcoin, Ethereum, Solana, Cardano, XRP, and Dogecoin
+
+## Tech Stack
+
+- **Frontend**: Next.js 16 with TypeScript
+- **Styling**: Tailwind CSS
+- **Charts**: Recharts library
+- **API**: CoinGecko cryptocurrency API
+- **Detection**: Statistical anomaly detection algorithms
 
 ## Getting Started
 
-First, run the development server:
+### Prerequisites
 
+- Node.js 18+ installed
+- npm or yarn package manager
+
+### Installation
+
+1. Navigate to the project directory:
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+cd crypto-anomaly-detector
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+2. Install dependencies:
+```bash
+npm install
+```
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+3. Run the development server:
+```bash
+npm run dev
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+4. Open [http://localhost:3000](http://localhost:3000) in your browser
 
-## Learn More
+## Usage
 
-To learn more about Next.js, take a look at the following resources:
+1. **Select Cryptocurrency**: Choose from Bitcoin, Ethereum, Solana, and other popular cryptocurrencies
+2. **Set Time Period**: Select the number of days to analyze (7, 30, 90, 180, or 365 days)
+3. **Choose Detection Method**:
+   - **Z-Score**: Detects anomalies based on standard deviations from the mean
+   - **IQR**: Uses interquartile range to identify outliers
+   - **Moving Average**: Compares current price to moving average with deviation threshold
+4. **Adjust Threshold**: Fine-tune sensitivity (higher = fewer anomalies, lower = more sensitive)
+5. **Analyze**: Click the button to detect anomalies
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## API Endpoints
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+### `/api/crypto-data`
+Fetches cryptocurrency price data from CoinGecko.
 
-## Deploy on Vercel
+**Query Parameters:**
+- `coin`: Cryptocurrency ID (default: bitcoin)
+- `days`: Number of days of data (default: 30)
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+### `/api/anomalies`
+Detects anomalies in cryptocurrency price data.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+**Query Parameters:**
+- `coin`: Cryptocurrency ID (default: bitcoin)
+- `days`: Number of days of data (default: 30)
+- `method`: Detection method - 'zscore', 'iqr', or 'movingavg' (default: zscore)
+- `threshold`: Detection threshold (default: 2.5)
+
+## Anomaly Detection Methods
+
+### Z-Score
+Calculates how many standard deviations a data point is from the mean. Points with Z-scores exceeding the threshold are flagged as anomalies.
+
+### IQR (Interquartile Range)
+Uses the 25th and 75th percentiles to calculate a range. Data points outside Q1 - multiplier*IQR or Q3 + multiplier*IQR are considered anomalies.
+
+### Moving Average
+Compares each price point to a moving average of previous prices. Points with deviation exceeding the threshold percentage are flagged.
+
+## Project Structure
+
+```
+crypto-anomaly-detector/
+├── app/
+│   ├── api/
+│   │   ├── crypto-data/
+│   │   │   └── route.ts          # CoinGecko API integration
+│   │   └── anomalies/
+│   │       └── route.ts          # Anomaly detection API
+│   ├── layout.tsx                # Root layout
+│   ├── page.tsx                  # Main UI component
+│   └── globals.css               # Global styles
+├── lib/
+│   └── anomalyDetection.ts       # Detection algorithms
+├── public/                       # Static assets
+└── package.json                  # Dependencies
+```
+
+## Development
+
+### Build for Production
+
+```bash
+npm run build
+npm start
+```
+
+### Lint Code
+
+```bash
+npm run lint
+```
+
+## Limitations
+
+- CoinGecko API has rate limits (10-50 calls/minute depending on endpoint)
+- Historical data is limited to 365 days for free tier
+- Detection methods are statistical and may not capture all types of anomalies
+- Real-time analysis requires periodic data refresh
+
+## Future Enhancements
+
+- WebSocket integration for real-time price updates
+- Machine learning-based anomaly detection (Isolation Forest, One-Class SVM)
+- Multi-coin comparison views
+- Historical anomaly tracking
+- Alert notifications for detected anomalies
+- Custom date range selection
+- Export functionality for anomaly reports
+
+## License
+
+This project is open source and available for educational purposes.
